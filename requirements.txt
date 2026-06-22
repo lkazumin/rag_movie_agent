@@ -1,0 +1,11 @@
+aiogram==3.4.1
+langchain==0.2.11
+langchain-google-genai==1.0.7
+chromadb==0.5.5
+sqlalchemy==2.0.31
+alembic==1.13.1
+psycopg2-binary==2.9.9
+pydantic-settings==2.3.4
+python-dotenv==1.0.1
+pandas==2.2.2
+numpy==2.0.0

@@ -1,0 +1,36 @@
+# === Чувствительные данные ===
+.env
+*.env
+secrets.json
+config.yml
+
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*.so
+.Python
+venv/
+env/
+pip-selfcheck.json
+
+# === IDE и редакторы ===
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# === Логи и кэш ===
+*.log
+*.cache
+*.pid
+
+# === Сборки и зависимости ===
+/dist/
+/build/
+*.egg-info/
+*.egg
+*.wheel
+
+# === Jupyter Notebook ===
+.ipynb_checkpoints/
