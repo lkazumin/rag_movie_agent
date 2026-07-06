@@ -1,49 +1,84 @@
-# RAG-Driven Movie Recommendation Agent
+# RAG Movie Agent
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](#)
 [![Aiogram](https://img.shields.io/badge/Aiogram-3.x-009688?logo=telegram&logoColor=white)](#)
 [![Gemini](https://img.shields.io/badge/LLM-Gemini%202.5%20Flash-00BCD4?logo=google&logoColor=white)](#)
 
-Асинхронный Telegram-бот — помошник в выборе фильмов, построенный на базе **RAG** архитектуры. Бот сочетает семантический поиск по векторной базе данных (настроение, сюжетные линии) со строгой фильтрацией метаданных через реляционную БД (исключение просмотренного контента).
+Telegram-бот для подбора фильмов на основе RAG-архитектуры. Бот использует семантический поиск по векторной базе данных и учитывает просмотренные пользователем фильмы.
 
----
+## Возможности
 
-## Архитектура системы и Пайплайн
+- Семантический поиск фильмов по описанию настроения и сюжета
+- Учет просмотренного контента (фильтрация рекомендаций)
+- Список планов для сохранения интересных фильмов
+- История просмотров
+- Персонализированные рекомендации от Gemini 2.5 Flash
 
-Агент работает по гибридному принципу, разделяя хранение векторов и бизнес-логику пользователей:
+## Архитектура
 
-
-
-1. **User Query** ➔ Текстовый запрос пользователя (например, *«что-то меланхоличное про космос, но не Интерстеллар»*).
-2. **SQL Filter** ➔ Бот извлекает из PostgreSQL список ID фильмов, которые данный пользователь **уже отметил как просмотренные**.
-3. **Vector Retrieval** ➔ Запрос векторизуется, и в `ChromaDB` происходит поиск топ-N релевантных кандидатов по эмбеддингам сюжетов с автоматическим исключением (ID exclusion) просмотренного контента.
-4. **Prompt Engineering & LLM** ➔ Отфильтрованные кандидаты вместе с историей диалога и системным промптом передаются в **Gemini 2.5 Flash**.
-5. **Response Generation** ➔ Модель формирует аргументированный ответ, объясняя, почему выбраны именно эти фильмы.
-
----
+1. **User Query** — текстовый запрос пользователя
+2. **SQL Filter** — извлечение ID просмотренных фильмов из PostgreSQL
+3. **Vector Retrieval** — поиск релевантных фильмов в ChromaDB с исключением просмотренного
+4. **LLM Generation** — формирование аргументированных рекомендаций через Gemini 2.5 Flash
 
 ## Технический стек
 
-* **LLM Orchestration:** `LangChain` 
-* **Vector DB:** `ChromaDB` 
-* **Relational DB & ORM:** `PostgreSQL` + `SQLAlchemy 2.0` + `Alembic`
-* **Interface:** `Aiogram 3`
-* **QA & Tools:** `Pandas`, `NumPy`, `Dotenv`
+- **LLM:** Google Gemini 2.5 Flash
+- **Vector DB:** ChromaDB
+- **Relational DB:** PostgreSQL + SQLAlchemy 2.0 + Alembic
+- **Bot Framework:** Aiogram 3
+- **Orchestration:** LangChain
 
----
+## Установка
+
+```bash
+git clone https://github.com/lkazumin/rag_movie_agent.git
+cd rag_movie_agent
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Настройка
+
+Создайте файл `.env` в корне проекта:
+
+```env
+BOT_TOKEN=your_telegram_bot_token
+GEMINI_API_KEY=your_gemini_api_key
+DATABASE_URL=postgresql+asyncpg://user:password@localhost/dbname
+TELEGRAM_PROXY=optional_proxy_url
+```
+
+## Индексация данных
+
+```bash
+python src/vector_store/index_data.py
+```
+
+## Запуск бота
+
+```bash
+python src/main.py
+```
+
+## Команды бота
+
+- `/start` — приветствие и инструкции
+- `/profile` — просмотр планов и истории просмотров
 
 ## Структура проекта
 
-```text
-├── data/                  # Датасет фильмов (CSV с описаниями сюжетов)
-├── migrations/            # Миграции базы данных Alembic
+```
+├── data/                  # Датасет фильмов
+├── migrations/            # Миграции Alembic
 ├── src/
-│   ├── bot/               # Логика Telegram-бота (handlers, middlewares, states)
-│   ├── database/          # Реляционный слой (PostgreSQL, модели SQLAlchemy)
-│   ├── vector_store/      # Векторный слой (скрипты индексации и поиска в ChromaDB)
-│   ├── agent/             # Логика RAG и Prompt Engineering (цепочки LangChain)
-│   ├── config.py          # Конфигурация проекта и валидация переменных окружения
-│   └── main.py            # Точка входа для запуска асинхронного бота
-├── .env                   # Шаблон для ключей (API, DB_URL, BOT_TOKEN)
-├── requirements.txt       # Зависимости проекта
-└── README.md              
+│   ├── bot/               # Хендлеры и мидлвари
+│   ├── database/          # Модели и репозиторий
+│   ├── vector_store/      # Векторная база ChromaDB
+│   ├── services/          # Сервис рекомендаций
+│   ├── config.py          # Конфигурация
+│   └── main.py            # Точка входа
+├── requirements.txt
+└── README.md
+```

@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: movie_agent_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres_pass}
+      POSTGRES_DB: ${DB_NAME:-movie_agent}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - movie_net
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: movie_agent_bot
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
+      - BOT_TOKEN=${BOT_TOKEN}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - CHROMA_PATH=${CHROMA_PATH}
+      - TELEGRAM_PROXY=${TELEGRAM_PROXY}
+      - PYTHONHTTPSVERIFY=0
+      - SSL_VERIFY=0
+      - REQUESTS_CA_BUNDLE=
+    volumes:
+      # Прокидываем папку с ChromaDB, чтобы база векторов сохранялась на хосте и не стиралась при перезапуске контейнера
+      - ./src/vector_store/chroma_db:/app/src/vector_store/chroma_db
+    depends_on:
+      - db
+    networks:
+      - movie_net
+
+volumes:
+  pgdata:
+
+networks:
+  movie_net:
+    driver: bridge

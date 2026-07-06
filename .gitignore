@@ -12,7 +12,12 @@ __pycache__/
 .Python
 venv/
 env/
+.venv/
 pip-selfcheck.json
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
 
 # === IDE и редакторы ===
 .idea/
@@ -24,6 +29,12 @@ pip-selfcheck.json
 *.log
 *.cache
 *.pid
+
+# === Векторная база данных ===
+src/vector_store/chroma_db/
+
+# === Данные ===
+data/*.csv
 
 # === Сборки и зависимости ===
 /dist/
