@@ -28,7 +28,7 @@ def prepare_and_index():
     df['popularity'] = pd.to_numeric(df['popularity'], errors='coerce')
 
     # Снижаем до 500 фильмов для MVP, чтобы не упираться в жесткие лимиты Free Tier
-    df = df.sort_values(by='popularity', ascending=False).head(500)
+    df = df.sort_values(by='popularity', ascending=False).head(settings.INDEX_MVP_LIMIT)
     print(f"Отобрано {len(df)} фильмов для быстрого MVP тестирования.")
 
     documents = []
@@ -54,7 +54,7 @@ def prepare_and_index():
     )
 
     print("Запись в ChromaDB...")
-    batch_size = 10
+    batch_size = settings.INDEX_BATCH_SIZE
     total_docs = len(documents)
 
     # Инициализация базы первым батчем (с защитой)
@@ -66,7 +66,7 @@ def prepare_and_index():
             break
         except Exception as e:
             if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
-                print("⏳ Превышен лимит запросов (429). Ждем 60 секунд для сброса квоты...")
+                print(f"⏳ Превышен лимит запросов (429). Ждем 60 секунд для сброса квоты...")
                 time.sleep(60)
             else:
                 raise e

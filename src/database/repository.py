@@ -52,13 +52,14 @@ class DBRepository:
         """Добавляет фильм в список планов пользователя."""
         await self.get_or_create_user(telegram_id)
 
-        watchlist_entry = Watchlist(
+        stmt = insert(Watchlist).values(
             user_id=telegram_id,
             movie_id=movie_id,
             movie_title=movie_title,
             movie_genre=movie_genre
-        )
-        self.session.add(watchlist_entry)
+        ).on_conflict_do_nothing(index_elements=['user_id', 'movie_id'])
+
+        await self.session.execute(stmt)
 
     async def get_user_watchlist(self, telegram_id: int) -> list[Watchlist]:
         """Возвращает список всех фильмов в планах пользователя."""

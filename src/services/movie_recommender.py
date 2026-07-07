@@ -32,17 +32,16 @@ class MovieRecommenderService:
         repo = DBRepository(db_session)
         watched_movie_ids = await repo.get_user_history(telegram_id)
 
-        max_retries = 3
         search_results = None
-        for attempt in range(max_retries):
+        for attempt in range(settings.MAX_RETRIES):
             try:
                 search_results = await asyncio.wait_for(
-                    asyncio.to_thread(self.db.similarity_search, user_query, k=10),
-                    timeout=30.0
+                    asyncio.to_thread(self.db.similarity_search, user_query, k=settings.VECTOR_SEARCH_K),
+                    timeout=settings.API_TIMEOUT
                 )
                 break
             except Exception as e:
-                if attempt == max_retries - 1:
+                if attempt == settings.MAX_RETRIES - 1:
                     raise
                 await asyncio.sleep(2)
 
@@ -57,7 +56,7 @@ class MovieRecommenderService:
                     "genre": doc.metadata.get("genre", "Неизвестно")
                 })
 
-        final_movies = filtered_movies[:3]
+        final_movies = filtered_movies[:settings.RECOMMENDATION_COUNT]
 
         if not final_movies:
             return "Извини, не удалось найти новые фильмы по твоему запросу. Попробуй изменить описание!", []
@@ -79,8 +78,7 @@ class MovieRecommenderService:
                 ВАЖНО: Твой ответ должен быть кратким и ёмким - не более 1000 символов. Пиши только самое важное, без лишних вступлений и длинных описаний.
                 """
 
-        max_retries = 3
-        for attempt in range(max_retries):
+        for attempt in range(settings.MAX_RETRIES):
             try:
                 llm_response = await asyncio.wait_for(
                     asyncio.to_thread(
@@ -88,15 +86,15 @@ class MovieRecommenderService:
                         model=self.model,
                         contents=prompt
                     ),
-                    timeout=30.0
+                    timeout=settings.API_TIMEOUT
                 )
                 break
             except asyncio.TimeoutError:
-                if attempt == max_retries - 1:
-                    raise TimeoutError("Gemini API timeout after 30 seconds")
+                if attempt == settings.MAX_RETRIES - 1:
+                    raise TimeoutError(f"Gemini API timeout after {settings.API_TIMEOUT} seconds")
                 await asyncio.sleep(2)
             except Exception as e:
-                if attempt == max_retries - 1:
+                if attempt == settings.MAX_RETRIES - 1:
                     raise
                 await asyncio.sleep(2)
 

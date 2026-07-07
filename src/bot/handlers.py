@@ -4,17 +4,18 @@ from aiogram.types import Message, CallbackQuery
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.database.repository import DBRepository
+from src.config import settings
 import asyncio
 
 router = Router()
 
 
-async def safe_send_message(message, *args, max_retries=3, **kwargs):
-    for attempt in range(max_retries):
+async def safe_send_message(message, *args, **kwargs):
+    for attempt in range(settings.MAX_RETRIES):
         try:
             return await message.answer(*args, **kwargs)
         except Exception as e:
-            if attempt == max_retries - 1:
+            if attempt == settings.MAX_RETRIES - 1:
                 raise
             await asyncio.sleep(1)
 
@@ -84,9 +85,8 @@ async def handle_recommendation_request(message: Message, db_session: AsyncSessi
                 callback_data=f"add_to_watchlist:{movie['id']}:{movie['title']}:{movie['genre']}"
             )
 
-        max_length = 4000
-        if len(recommendation) > max_length:
-            recommendation = recommendation[:max_length] + "..."
+        if len(recommendation) > settings.MAX_MESSAGE_LENGTH:
+            recommendation = recommendation[:settings.MAX_MESSAGE_LENGTH] + "..."
         
         await safe_send_message(message, recommendation, reply_markup=keyboard.as_markup())
 

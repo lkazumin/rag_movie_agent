@@ -18,6 +18,10 @@ pip-selfcheck.json
 .pytest_cache/
 .coverage
 htmlcov/
+.pytest_cache/
+
+# === Tests ===
+tests/__pycache__/
 
 # === IDE и редакторы ===
 .idea/

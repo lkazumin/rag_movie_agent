@@ -15,3 +15,8 @@ langchain_core
 langchain-chroma
 asyncpg
 aiohttp-socks
+
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+pytest-cov>=4.0.0
+aiosqlite>=0.19.0
