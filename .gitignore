@@ -39,6 +39,7 @@ src/vector_store/chroma_db/
 
 # === Данные ===
 data/*.csv
+!data/movies.csv
 
 # === Сборки и зависимости ===
 /dist/

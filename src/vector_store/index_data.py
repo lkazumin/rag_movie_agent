@@ -18,14 +18,26 @@ def prepare_and_index():
     api_key = settings.GEMINI_API_KEY
 
     if not csv_path.exists():
-        print(f"Файл {csv_path} не найден!")
-        return
+        raise FileNotFoundError(
+            f"Файл {csv_path} не найден. Добавьте CSV со схемой из README."
+        )
 
     print("Чтение датасета...")
     df = pd.read_csv(csv_path)
+    required_columns = {
+        "movie_id", "title", "genres", "keywords", "overview",
+        "popularity", "poster_url",
+    }
+    missing_columns = required_columns.difference(df.columns)
+    if missing_columns:
+        raise ValueError(
+            "В CSV отсутствуют колонки: " + ", ".join(sorted(missing_columns))
+        )
 
     df = df.dropna(subset=['overview', 'movie_id', 'title'])
-    df['popularity'] = pd.to_numeric(df['popularity'], errors='coerce')
+    df['popularity'] = pd.to_numeric(df['popularity'], errors='coerce').fillna(0)
+    if df.empty:
+        raise ValueError("После очистки в CSV не осталось фильмов для индексации.")
 
     # Снижаем до 500 фильмов для MVP, чтобы не упираться в жесткие лимиты Free Tier
     df = df.sort_values(by='popularity', ascending=False).head(settings.INDEX_MVP_LIMIT)
@@ -62,7 +74,7 @@ def prepare_and_index():
     while True:
         try:
             db = Chroma.from_documents(first_batch, embeddings, persist_directory=chroma_path)
-            print(f"Загружено: {batch_size}/{total_docs}")
+            print(f"Загружено: {len(first_batch)}/{total_docs}")
             break
         except Exception as e:
             if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):

@@ -1,3 +1,10 @@
+import os
+
+# Тесты не обращаются к внешним сервисам; значения нужны только для Settings.
+os.environ.setdefault("BOT_TOKEN", "test_token")
+os.environ.setdefault("GEMINI_API_KEY", "test_key")
+os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from src.database.models import Base
